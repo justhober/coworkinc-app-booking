@@ -12,7 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const dir = mkdtempSync(join(tmpdir(), "mailflare-reservations-"));
 after(() => rmSync(dir, { recursive: true, force: true }));
 await build({
-	entryPoints: { res: join(root, "external/app-booking/src/system/lib/booking/reservations.ts") }, outdir: dir, outExtension: { ".js": ".mjs" }, bundle: true, platform: "node", format: "esm", logLevel: "silent",
+	entryPoints: { res: join(root, "packages/plugin-app-booking/src/system/lib/booking/reservations.ts") }, outdir: dir, outExtension: { ".js": ".mjs" }, bundle: true, platform: "node", format: "esm", logLevel: "silent",
 	alias: { "@": join(root, "src") }, external: ["better-sqlite3", "pg", "postgres", "mysql2", "@neondatabase/serverless", "@planetscale/database", "@libsql/client", "@electric-sql/pglite", "bun:sqlite", "cloudflare:workers"],
 	plugins: [{ name: "db", setup(b) {
 		b.onResolve({ filter: /^@\/db$/ }, () => ({ path: "db", namespace: "mock" }));
@@ -25,7 +25,7 @@ const { migrations } = JSON.parse(readFileSync(join(root, "src/lib/migrations/bu
 const sqlite = new Database(":memory:");
 for (const migration of migrations) for (const statement of migration.statements) sqlite.exec(statement);
 // Booking's own migration, as the plugin runner applies it.
-for (const statement of readFileSync(join(root, "external/app-booking/migrations/sqlite/0001_bookings.sql"), "utf8").split("--> statement-breakpoint")) sqlite.exec(statement);
+for (const statement of readFileSync(join(root, "packages/plugin-app-booking/migrations/sqlite/0001_bookings.sql"), "utf8").split("--> statement-breakpoint")) sqlite.exec(statement);
 const orm = drizzle(sqlite);
 // Promise-returning, like D1; select goes through drizzle so the code under test uses its real query builder.
 const realRun = orm.run.bind(orm);
